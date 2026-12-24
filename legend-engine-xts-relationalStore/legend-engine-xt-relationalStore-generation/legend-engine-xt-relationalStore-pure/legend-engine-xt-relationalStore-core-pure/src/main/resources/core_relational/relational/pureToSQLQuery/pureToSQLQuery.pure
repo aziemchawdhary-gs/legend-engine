@@ -2280,8 +2280,9 @@ function meta::relational::functions::pureToSqlQuery::getUnionPropertyName(union
 {
    if ($union.setImplementations->removeDuplicates()->size() == 1,
        | $union->getPropertyName($property, $relationalPropertyMappings, $extensions),
-       | let relOps = $union.setImplementations->size()->range()->map(i |
-            let propMapping = findUnionPropertyMapping($union, $i, $property, $relationalPropertyMappings, $state, $extensions)->first();
+       | let mappingsWithOwningSetId = $relationalPropertyMappings->mappingsWithOwningSetId($union, $state);
+         let relOps = $union.setImplementations->size()->range()->map(i |
+            let propMapping = findUnionPropertyMapping($union, $i, $property, $mappingsWithOwningSetId, $state, $extensions)->first();
             $propMapping.relationalOperationElement->defaultIfEmpty(^Literal(value = '__SQLNULL__'));
          );
          $relOps->buildUniqueName(false, $extensions)->addQuotesIfNecessary();
@@ -2295,18 +2296,29 @@ function meta::relational::functions::pureToSqlQuery::getPropertyName(relational
              a:Any[1]|$property.name->toOne()->addQuotesIfNecessary()] );
 }
 
-function meta::relational::functions::pureToSqlQuery::findUnionPropertyMapping(union: Union[1], index: Integer[1], property: AbstractProperty<Any>[1], relationalPropertyMappings: RelationalPropertyMapping[*], state: State[1], extensions: Extension[*]): RelationalPropertyMapping[*]
+function <<access.private>> meta::relational::functions::pureToSqlQuery::mappingsWithOwningSetId(relationalPropertyMappings: RelationalPropertyMapping[*], union: Union[1], state: State[1]): Pair<RelationalPropertyMapping, String>[*]
+{
+   if($union.setImplementations->forAll(s | $s->instanceOf(EmbeddedRelationalInstanceSetImplementation)),
+      | [],
+      | $relationalPropertyMappings->map(r |
+          let owningSet = $state->getClassMappingById($r.sourceSetImplementationId)->match([
+            r:RootRelationalInstanceSetImplementation[1]|$r,
+            e:EmbeddedRelationalInstanceSetImplementation[1]|$e.setMappingOwner,
+            erf:EmbeddedRelationFunctionSetImplementation[1]|$erf.owner->toOne()->cast(@RelationFunctionInstanceSetImplementation),
+            rf:RelationFunctionInstanceSetImplementation[1]|$rf
+          ])->cast(@InstanceSetImplementation);
+          pair($r, $owningSet.id);
+        )
+   );
+}
+
+function meta::relational::functions::pureToSqlQuery::findUnionPropertyMapping(union: Union[1], index: Integer[1], property: AbstractProperty<Any>[1], mappingsWithOwningSetId: Pair<RelationalPropertyMapping, String>[*], state: State[1], extensions: Extension[*]): RelationalPropertyMapping[*]
 {
    let setImpl = $union.setImplementations->at($index);
    let allSourceSetImplementationIds = $setImpl->cast(@PropertyMappingsImplementation)->allPropertyMappings().sourceSetImplementationId->distinct();
    if ($setImpl->instanceOf(EmbeddedRelationalInstanceSetImplementation),
        | $setImpl->cast(@EmbeddedRelationalInstanceSetImplementation)->_propertyMappingsByPropertyName($property.name->toOne())->filter(r|$r->instanceOf(RelationalPropertyMapping))->cast(@RelationalPropertyMapping),
-       | let propMappings = $relationalPropertyMappings->filter(r|$state->getClassMappingById($r.sourceSetImplementationId)->match([
-                                                                                                                                      r:RootRelationalInstanceSetImplementation[1]|$r,
-                                                                                                                                      e:EmbeddedRelationalInstanceSetImplementation[1]|$e.setMappingOwner,
-                                                                                                                                      erf:EmbeddedRelationFunctionSetImplementation[1]|$erf.owner->toOne()->cast(@RelationFunctionInstanceSetImplementation),
-                                                                                                                                      rf:RelationFunctionInstanceSetImplementation[1]|$rf
-                                                                                                                                  ])->cast(@InstanceSetImplementation).id->in($allSourceSetImplementationIds));
+       | let propMappings = $mappingsWithOwningSetId->filter(m | $m.second->in($allSourceSetImplementationIds)).first;
          // Filtering overriden property mappings
          let propertyMappingToSuperSetIdsMap = $propMappings->map({pm |
             let pmSourceSetId = $pm.sourceSetImplementationId;
@@ -2322,10 +2334,11 @@ function meta::relational::functions::pureToSqlQuery::findUnionPropertyMapping(u
 
 function meta::relational::functions::pureToSqlQuery::addMissingColumn(nested:Boolean[1], union:Union[1], propName:String[1], relationalPropertyMappings:RelationalPropertyMapping[*], property:AbstractProperty<Any>[1], propertyOwnerClass:Class<Any>[1], oldSrcOperation:SelectWithCursor[1], state:State[1], joinType:JoinType[1], nodeId:String[1], aggFromMap:List<ColumnGroup>[1], context:DebugContext[1], extensions:Extension[*]):SelectWithCursor[1]
 {
+   let mappingsWithOwningSetId = $relationalPropertyMappings->mappingsWithOwningSetId($union, $state);
    // Compare with stripMatchingQuotes — milestoning aliases are quoted in the union (e.g. "lake_thru_0") and we must recognize them as already present to avoid adding unquoted duplicates.
    $oldSrcOperation->addMissingColumnToUnion({q,i|if( $q.columns->filter(c|$c->cast(@Alias).name == $propName || $c->cast(@Alias).name->stripMatchingQuotes() == $propName->stripMatchingQuotes())->isEmpty(),
                                                      |
-                                                     let filteredRelationalPropertyMappings =  findUnionPropertyMapping($union, $i, $property, $relationalPropertyMappings, $state, $extensions);
+                                                     let filteredRelationalPropertyMappings =  findUnionPropertyMapping($union, $i, $property, $mappingsWithOwningSetId, $state, $extensions);
                                                      if ($filteredRelationalPropertyMappings->isEmpty(),
                                                          | ^$q(columns=$q.columns->concatenate(^Alias(name=$propName, relationalElement=^Literal(value=^SQLNull())))),
                                                          | let y = $union.currentTreeNodes->at($i);
