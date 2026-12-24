@@ -54,6 +54,7 @@ Class meta::pure::router::routing::RoutingFunctionLookups
 {
    stopFunctions : Map<Function<Any>, Boolean>[1];
    specializedProcessors : Pair<Function<{FunctionExpression[1]->Boolean[1]}>, Function<{Function<Any>[1], FunctionExpression[1], RoutingState[1], meta::pure::runtime::ExecutionContext[1], Map<VariableExpression, ValueSpecification>[1], Map<String, List<Any>>[1], meta::pure::extension::Extension[*], DebugContext[1]->RoutingState[1]}>>[*];
+   instanceProcessors : Function<{InstanceValue[1], RoutingState[1], meta::pure::runtime::ExecutionContext[1], Map<VariableExpression, ValueSpecification>[1], Map<String, List<Any>>[1], meta::pure::extension::Extension[*], DebugContext[1] -> Pair<Function<{->Boolean[1]}>, Function<{->RoutingState[1]}>>[1]}>[*];
 }
 
 // A call whose arguments are all primitive or tabular routes no lambda, so its text is rarely looked up. The state keeps the call and prints
@@ -186,7 +187,7 @@ function meta::pure::router::routing::routeValueSpecification(state:RoutingState
                                                            $state.routingStrategy.processClass($c, $i, $state, $executionContext, $extensions, $debug);
                                                           )
                                                       ]
-                                                      ->concatenate($extensions.routerExtensions().instanceProcessors->map(x|$x->eval($i, $state, $executionContext, $vars, $inScopeVars, $extensions, $debug))),
+                                                      ->concatenate($state->instanceProcessors($extensions)->map(x|$x->eval($i, $state, $executionContext, $vars, $inScopeVars, $extensions, $debug))),
                                                       | if($i.values->isEmpty(),
                                                             |$state,
                                                             |let processedValues = processCollection($state, $i.values->evaluateAndDeactivate(), $executionContext, $vars, $inScopeVars, v:Any[1]|true, $extensions, $debug);
@@ -919,11 +920,20 @@ function <<access.private>> meta::pure::router::routing::specializedFunctionExpr
   );
 }
 
+function <<access.private>> meta::pure::router::routing::instanceProcessors(state:RoutingState[1], extensions:meta::pure::extension::Extension[*]):Function<{InstanceValue[1], RoutingState[1], meta::pure::runtime::ExecutionContext[1], Map<VariableExpression, ValueSpecification>[1], Map<String, List<Any>>[1], meta::pure::extension::Extension[*], DebugContext[1] -> Pair<Function<{->Boolean[1]}>, Function<{->RoutingState[1]}>>[1]}>[*]
+{
+  if($state.functionLookups->isEmpty(),
+    | $extensions.routerExtensions().instanceProcessors,
+    | $state.functionLookups.instanceProcessors
+  );
+}
+
 function <<access.private>> meta::pure::router::routing::buildRoutingFunctionLookups(extensions:meta::pure::extension::Extension[*]):RoutingFunctionLookups[1]
 {
   ^RoutingFunctionLookups(
     stopFunctions = shouldStopFunctions($extensions)->map(f | pair($f, true))->newMap(),
-    specializedProcessors = specializedFunctionExpressionRouterProcessor($extensions)
+    specializedProcessors = specializedFunctionExpressionRouterProcessor($extensions),
+    instanceProcessors = $extensions.routerExtensions().instanceProcessors
   );
 }
 
