@@ -65,7 +65,7 @@ function meta::pure::extension::storeContractFromStore(extensions: Extension[*],
 
 function <<access.private>> meta::pure::extension::unique(storeContracts:StoreContract[*], message:Function<{->String[1]}>[1]):meta::pure::store::StoreContract[1]
 {
-  let list = $storeContracts->removeDuplicatesBy(x|$x.id);
+  let list = if($storeContracts->size() == 1, | $storeContracts, | $storeContracts->removeDuplicatesBy(x|$x.id));
   assert($list->isNotEmpty(), |'The system can\'t find the appropriate StoreContract '+$message->eval());
   assert($list->size() == 1, |'The system found too many StoreContracts ['+$list.id->joinStrings(',')+'] '+$message->eval());
   $list->toOne();
