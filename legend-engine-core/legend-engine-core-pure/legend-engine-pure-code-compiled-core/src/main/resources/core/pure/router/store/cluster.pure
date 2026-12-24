@@ -210,7 +210,7 @@ function meta::pure::router::clustering::cluster(v:ValueSpecification[1], _mappi
 function meta::pure::router::clustering::specializedFunctionExpressionClustering() : Pair<Function<{FunctionExpression[1]->Boolean[1]}>, Function<{FunctionExpression[1], Mapping[0..1], Map<String, List<Any>>[1], meta::pure::runtime::ExecutionContext[1], DebugContext[1], AnalyticsDecision[0..1], meta::pure::extension::Extension[*]->ClusterResponse[1]}>>[*]
 {
   [
-    pair(fe:FunctionExpression[1] | $fe.func->in(mutationFunctions()),
+    pair(fe:FunctionExpression[1] | $fe.func.functionName == 'save' && $fe.func->in(mutationFunctions()),
         {f:FunctionExpression[1], mapping:Mapping[1], openVariables:Map<String, List<Any>>[1], exeCtx:meta::pure::runtime::ExecutionContext[1],  debug:DebugContext[1], analyticsDecision: AnalyticsDecision[0..1], extensions:meta::pure::extension::Extension[*] |
           let childClustersResponse = $f.parametersValues->evaluateAndDeactivate()->map(v | $v->cluster($mapping, $openVariables, $exeCtx,  $debug, $analyticsDecision, $extensions));
           let params = $childClustersResponse.cluster->evaluateAndDeactivate();
@@ -230,7 +230,7 @@ function meta::pure::router::clustering::specializedFunctionExpressionClustering
                         executable = $params->evaluateAndDeactivate()->map(p|$p->match([c:StoreMappingClusteredValueSpecification[1]|$c.executable;, a:ValueSpecification[1]|[]]))->concatenate(false)->toOneMany()->or()));
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in([agg_FunctionDefinition_1__FunctionDefinition_1__AggregateValue_1_,
+    pair(fe:FunctionExpression[1] | ($fe.func.functionName == 'agg' || $fe.func.functionName == 'col') && $fe.func->in([agg_FunctionDefinition_1__FunctionDefinition_1__AggregateValue_1_,
                                                        agg_String_1__FunctionDefinition_1__FunctionDefinition_1__AggregateValue_1_,
                                                        col_Function_1__String_1__BasicColumnSpecification_1_,
                                                        col_Function_1__String_1__String_1__BasicColumnSpecification_1_]),
@@ -238,7 +238,7 @@ function meta::pure::router::clustering::specializedFunctionExpressionClustering
           ^ClusterResponse(cluster=$f)
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in([meta::pure::functions::lang::eval_Function_1__V_m_]),
+    pair(fe:FunctionExpression[1] | $fe.func.functionName == 'eval' && $fe.func->in([meta::pure::functions::lang::eval_Function_1__V_m_]),
        {f:FunctionExpression[1], mapping:Mapping[0..1], openVariables:Map<String, List<Any>>[1], exeCtx:meta::pure::runtime::ExecutionContext[1],  debug:DebugContext[1], analyticsDecision: AnalyticsDecision[0..1], extensions:meta::pure::extension::Extension[*] |
          let func = $f.parametersValues->at(0);
          let clusterResponse = $func->cluster($mapping, $openVariables, $exeCtx, 'eval_lambda', $debug, $analyticsDecision, $extensions->concatenate(withClusterFeature(ClusterFeature.PUSH_LET_TO_STORE)));
