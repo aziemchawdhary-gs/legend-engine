@@ -42,7 +42,7 @@ Class meta::core::runtime::ExtendedExecutionContext extends meta::pure::runtime:
 
 function meta::core::runtime::runtimeEquality(a:Runtime[0..1], b:Runtime[0..1], extensions : meta::pure::extension::Extension[*]):Boolean[1]
 {
-   if($a->isEmpty() && $b->isEmpty(),
+   if($a == $b,
        |true,
        |if($a->isNotEmpty() && $b->isNotEmpty(),
            | let r = $a.connectionStores->removeAll($b.connectionStores, { connA,connB | $connA.element==$connB.element && connectionEquality($connA.connection, $connB.connection, $extensions)});
