@@ -937,6 +937,12 @@ function <<access.private>> meta::pure::router::routing::buildRoutingFunctionLoo
   );
 }
 
+function meta::pure::router::routing::isCallToOneOf(functions:Function<Any>[*]):Function<{FunctionExpression[1]->Boolean[1]}>[1]
+{
+  let lookup = $functions->map(f | pair($f, true))->newMap();
+  {fe:FunctionExpression[1] | $lookup->get($fe.func)->isNotEmpty()};
+}
+
 function meta::pure::router::routing::shouldStopFunctions(extensions:meta::pure::extension::Extension[*]):Function<Any>[*]
 {
   [

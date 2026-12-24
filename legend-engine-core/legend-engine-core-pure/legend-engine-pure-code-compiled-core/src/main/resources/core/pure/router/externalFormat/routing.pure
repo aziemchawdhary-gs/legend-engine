@@ -70,7 +70,7 @@ function <<access.private>> meta::pure::router::externalFormat::routing::wrapVal
 function meta::pure::router::externalFormat::routing::specializedFunctionExpressionRouterProcessorForExternalFormat():Pair<Function<{FunctionExpression[1]->Boolean[1]}>, Function<{Function<Any>[1], FunctionExpression[1], RoutingState[1], meta::pure::runtime::ExecutionContext[1], Map<VariableExpression, ValueSpecification>[1], Map<String, List<Any>>[1], meta::pure::extension::Extension[*], DebugContext[1]->RoutingState[1]}>>[*]
 {
   [
-    pair(fe:FunctionExpression[1] | $fe.func->in(meta::external::format::shared::functions::externalizeFunctions()),
+    pair(isCallToOneOf(meta::external::format::shared::functions::externalizeFunctions()),
         {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
             let binding              = $fe.parametersValues->at(1)->cast(@InstanceValue).values->at(0)->match([
                                                                       b:meta::external::format::shared::binding::Binding[1] | $b,
@@ -96,7 +96,7 @@ function meta::pure::router::externalFormat::routing::specializedFunctionExpress
                                   value           = $routedExternalize);
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in(meta::external::format::shared::functions::externalizeTDSFunctions()),
+    pair(isCallToOneOf(meta::external::format::shared::functions::externalizeTDSFunctions()),
         {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
             let binding              = $fe.parametersValues->at(1)->cast(@InstanceValue).values->at(0)->match([
                                                                       b:meta::external::format::shared::binding::Binding[1] | $b,
@@ -128,7 +128,7 @@ function meta::pure::router::externalFormat::routing::specializedFunctionExpress
                                   value           = $routedExternalize);
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in(meta::external::format::shared::functions::internalizeFunctions()),
+    pair(isCallToOneOf(meta::external::format::shared::functions::internalizeFunctions()),
         {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
             let binding              = $fe.parametersValues->at(1)->cast(@InstanceValue).values->at(0)->match([
                                                                       b:meta::external::format::shared::binding::Binding[1] | $b,

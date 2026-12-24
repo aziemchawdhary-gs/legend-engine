@@ -699,7 +699,7 @@ function <<access.private>> meta::pure::router::store::routing::wrapValueSpecifi
 function  meta::pure::router::store::routing::specializedFunctionExpressionRouterProcessorForStore(extensions:meta::pure::extension::Extension[*]):Pair<Function<{FunctionExpression[1]->Boolean[1]}>, Function<{Function<Any>[1], FunctionExpression[1], RoutingState[1], meta::pure::runtime::ExecutionContext[1], Map<VariableExpression, ValueSpecification>[1], Map<String, List<Any>>[1], meta::pure::extension::Extension[*], DebugContext[1]->RoutingState[1]}>>[*]
 {
   [
-    pair(fe:FunctionExpression[1] | $fe.func->in([meta::pure::mapping::from_T_m__Runtime_1__T_m_,
+    pair(isCallToOneOf([meta::pure::mapping::from_T_m__Runtime_1__T_m_,
                                                   meta::pure::mapping::from_T_m__PackageableRuntime_1__T_m_,
                                                   meta::pure::mapping::with_T_m__Runtime_1__T_m_,
                                                   meta::pure::mapping::with_T_m__PackageableRuntime_1__T_m_]),
@@ -720,7 +720,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
                 );
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in([meta::pure::functions::lang::eval_Function_1__V_m_]),
+    pair(isCallToOneOf([meta::pure::functions::lang::eval_Function_1__V_m_]),
         {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
 
                 let funcInstance = $fe.parametersValues->at(0)->evaluateAndDeactivate()->match([
@@ -753,7 +753,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
         }
     ),
     // todo remove and let router handle it, as this will delegate to eval() for multi expression handling (ie remove duplication)
-    pair(fe:FunctionExpression[1] | $fe.func->in([
+    pair(isCallToOneOf([
                                                   meta::pure::mapping::from_FunctionDefinition_1__Runtime_1__T_m_,
                                                   meta::pure::mapping::from_FunctionDefinition_1__Mapping_1__Runtime_1__T_m_,
                                                   meta::pure::mapping::from_FunctionDefinition_1__PackageableRuntime_1__T_m_,
@@ -819,7 +819,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
                 ^$state(value = $wrappedWithStore, routingStrategy = $routingStrategy, executionContext = $updatedExecContext);
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in([meta::pure::mapping::from_TabularDataSet_1__Mapping_1__Runtime_1__TabularDataSet_1_,
+    pair(isCallToOneOf([meta::pure::mapping::from_TabularDataSet_1__Mapping_1__Runtime_1__TabularDataSet_1_,
                                                   meta::pure::mapping::from_TabularDataSet_1__Mapping_1__PackageableRuntime_1__TabularDataSet_1_,
                                                   meta::pure::mapping::from_TabularDataSet_1__Mapping_1__Runtime_1__ExecutionContext_1__TabularDataSet_1_,
                                                   meta::pure::mapping::from_TabularDataSet_1__Mapping_1__PackageableRuntime_1__ExecutionContext_1__TabularDataSet_1_,
@@ -856,7 +856,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
                 ^$processedFunction(value = $wrappedValueSpec);
         }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in([meta::pure::mapping::withMapping_T_m__Mapping_1__T_m_, meta::pure::mapping::withChainedMappings_T_m__Mapping_MANY__T_m_]),
+    pair(isCallToOneOf([meta::pure::mapping::withMapping_T_m__Mapping_1__T_m_, meta::pure::mapping::withChainedMappings_T_m__Mapping_MANY__T_m_]),
       {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
         assert($state.routingStrategy->instanceOf(StoreRoutingStrategy), '%s() called without a runtime context! Add a ->from(Runtime) call to add context!'->format($fe.functionName->toOne()));
         let routingStrategy = $state.routingStrategy->cast(@StoreRoutingStrategy);
@@ -882,7 +882,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
         ^$processedFunction(value = $wrappedValueSpec);
       }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in(meta::pure::graphFetch::execution::graphFetchFunctions()),
+    pair(isCallToOneOf(meta::pure::graphFetch::execution::graphFetchFunctions()),
       {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
 
             let processedFunction  = routeFunctionExpressionFunctionDefinition($f, $fe, $state, $executionContext, $vars, $inScopeVars, $extensions, $debug);
@@ -912,7 +912,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
             | $processedFunction);
       }
     ),
-    pair(fe:FunctionExpression[1] | $fe.func->in(meta::pure::mutation::mutationFunctions()),
+    pair(isCallToOneOf(meta::pure::mutation::mutationFunctions()),
         {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
                 let prevalFunc = $fe->preval($inScopeVars, $extensions, $debug)->cast(@SimpleFunctionExpression);
 
@@ -941,7 +941,7 @@ function  meta::pure::router::store::routing::specializedFunctionExpressionRoute
         }
     ),
     pair(
-      {fe:FunctionExpression[1] | $fe.func->in([projectFunctions()])},
+      isCallToOneOf([projectFunctions()]),
       {f:Function<Any>[1], fe:FunctionExpression[1], state:RoutingState[1], executionContext:meta::pure::runtime::ExecutionContext[1], vars:Map<VariableExpression, ValueSpecification>[1], inScopeVars:Map<String, List<Any>>[1], extensions:meta::pure::extension::Extension[*], debug:DebugContext[1] |
         let processedFunction = $f->routeFunctionExpressionFunctionDefinition($fe, $state, $executionContext, $vars, $inScopeVars->putAll($f->openVariableValues()), $extensions, $debug);
         let processedExpr = $processedFunction.value->evaluateAndDeactivate()->match([
