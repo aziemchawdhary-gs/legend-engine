@@ -9862,19 +9862,19 @@ function <<access.private>> meta::relational::functions::pureToSqlQuery::element
 {
    $element->match(
       [
+         a:Alias[1]|if($alias,|$a.name,|let knownName = $knownRelationNames->get($a.relationalElement);
+                                      if($knownName->isEmpty(), |$a.relationalElement->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions), |$knownName->toOne());),
+         c:TableAliasColumn[1]|$c.alias->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions)+$c.column.name;,
+         l:Literal[1]|if($l.value->instanceOf(VarPlaceHolder),|$l.value->cast(@VarPlaceHolder).name,|$l.value->toString()),
          n:RootJoinTreeNode[1]|$n->getAllNodes()->map(a|$a->match([j:RootJoinTreeNode[1]|if($alias,|$j.alias.name,|$j.alias.relationalElement->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions)),j:JoinTreeNode[1]|$j.joinName]))->makeString('_'),
          s:SelectSQLQuery[1]|$s->selectUniqueName($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions),
          u:UnaryOperation[1]| $u->type()->toOne().name->toOne() + $u.nested->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions),
          i:BinaryOperation[1]|$i->type()->toOne().name->toOne() + '_' + $i.left->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions) + '_' + $i.right->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions),
-         a:Alias[1]|if($alias,|$a.name,|let knownName = $knownRelationNames->get($a.relationalElement);
-                                      if($knownName->isEmpty(), |$a.relationalElement->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions), |$knownName->toOne());),
          c:ColumnName[1]|$c.name,
          n:NamedRelation[1]|$n.name,
          u:SetOperationQuery[1]|$u.queries->map(q|$q->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions))->joinStrings(),
          c:TableAliasColumnName[1]|$c.alias->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions)+$c.columnName;,
-         c:TableAliasColumn[1]|$c.alias->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions)+$c.column.name;,
          sc:CommonTableExpressionReference[1]|$sc.name,
-         l:Literal[1]|if($l.value->instanceOf(VarPlaceHolder),|$l.value->cast(@VarPlaceHolder).name,|$l.value->toString()),
          l:LiteralList[1]|  $l.values->map(l|$l->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions))->joinStrings(),
          v:VariableArityOperation[1]|$v->type()->toOne().name->toOne() + '_' + $v.args->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions),
          d:DynaFunction[1]| $d.name +'_'+$d.parameters->buildUniqueNameWithMatchers($alias, $selectColumns, $knownRelationNames, $extensionMatchers, $extensions),
