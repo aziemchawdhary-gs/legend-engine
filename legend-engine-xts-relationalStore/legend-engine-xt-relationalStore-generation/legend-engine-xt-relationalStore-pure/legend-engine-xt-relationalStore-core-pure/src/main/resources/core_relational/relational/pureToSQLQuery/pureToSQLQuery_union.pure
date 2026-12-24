@@ -135,22 +135,25 @@ function meta::relational::functions::pureToSqlQuery::union::isNullJoinPropertyM
 
 function meta::relational::functions::pureToSqlQuery::union::managePrimaryKeys(allQueries: SelectSQLQuery[*], setImpls:InstanceSetImplementation[*], state: State[1]): SelectSQLQuery[*]
 {
+   let sqlNull = ^Literal(value=^SQLNull());
+   // A lone set never needs placeholders, and building the import flow's can fail on column types without a default.
+   let placeholderKeys = if($setImpls->size() == 1,
+                            | ^List<Alias>(),
+                            | $setImpls->map(s|
+                                let index = $setImpls->indexOf($s)->toString();
+                                list(if($state.importDataFlow==true,
+                                        |$s->resolvePrimaryKey()->map(p|
+                                          let column = $p->cast(@TableAliasColumn).column;
+                                          let relationalElement = if($state.importDataFlowImplementationCount->isEmpty(), |$column.type->getDefaultLiteralValue(), |$sqlNull);
+                                          ^Alias(name='"'+$column.name+'_'+$index+'"', relationalElement = $relationalElement);),
+                                        |range(0, $s->resolvePrimaryKey()->size(), 1)->map(p| ^Alias(name='"pk_'+$p->toString()+'_'+$index+'"', relationalElement = $sqlNull))
+                                     ));
+                              ));
+   let setsWithPlaceholderKeys = $setImpls->zip($placeholderKeys);
    $allQueries->map(q|let offset = $allQueries->indexOf($q);
                       let setImpl = $setImpls->at($offset);
                       let key = $q.columns->slice(0, $setImpl->resolvePrimaryKey()->size());
-                      let sqlNull = ^Literal(value=^SQLNull());
-                      let newKeys = $setImpls->map(s|if($s == $setImpl,
-                                                          |$key,
-                                                          |if($state.importDataFlow==true,
-                                                              |$s->resolvePrimaryKey()->map(p|
-                                                                let column = $p->cast(@TableAliasColumn).column;
-                                                                let relationalElement = if($state.importDataFlowImplementationCount->isEmpty(), |$column.type->getDefaultLiteralValue(), |$sqlNull);
-                                                                ^Alias(name='"'+$column.name+'_'+$setImpls->indexOf($s)->toString()+'"', relationalElement = $relationalElement);),
-                                                              |range(0, $s->resolvePrimaryKey()->size(), 1)->map(p| ^Alias(name='"pk_'+$p->toString()+'_'+$setImpls->indexOf($s)->toString()+'"', relationalElement = $sqlNull))
-                                                           )
-
-                                                      )
-                                                   );
+                      let newKeys = $setsWithPlaceholderKeys->map(s|if($s.first == $setImpl, |$key, |$s.second.values));
                       ^$q(columns=$newKeys);
                    );
 }
