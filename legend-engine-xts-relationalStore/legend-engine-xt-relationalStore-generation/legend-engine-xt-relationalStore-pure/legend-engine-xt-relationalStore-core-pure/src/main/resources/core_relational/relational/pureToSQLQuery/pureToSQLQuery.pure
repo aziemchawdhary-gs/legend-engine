@@ -10860,7 +10860,7 @@ function meta::relational::functions::pureToSqlQuery::mergeSQLQueryData(preQuery
 
                     ^$new_a
                          (
-                            columns = $new_a.columns->concatenate($merged.columns)->removeDuplicatesBy(x | $x->match([a:Alias[1]|$a.name, a:Any[1]|generateGuid()])),
+                            columns = $new_a.columns->concatenate($merged.columns),
                             data = $merged.node->cast(@RootJoinTreeNode),
                             filteringOperation = $new_a.filteringOperation->reprocessAliases($remap)->concatenate($merged.filteringOperation),
                             savedFilteringOperation = $new_a.savedFilteringOperation->map(p|pair($p.first, $p.second->reprocessAliases($remap)))->concatenate($merged.savedFilteringOperation),
@@ -10869,7 +10869,7 @@ function meta::relational::functions::pureToSqlQuery::mergeSQLQueryData(preQuery
                          );
                    ,| ^$a
                         (
-                          columns = $a.columns->concatenate($q.columns)->removeDuplicatesBy(x | $x->match([a:Alias[1]|$a.name, a:Any[1]|generateGuid()])),
+                          columns = $a.columns->concatenate($q.columns),
                           filteringOperation += $q.filteringOperation,
                           savedFilteringOperation += $q.savedFilteringOperation,
                           extraFilteringOperation += $q.extraFilteringOperation,
@@ -10881,6 +10881,7 @@ function meta::relational::functions::pureToSqlQuery::mergeSQLQueryData(preQuery
 
    let filtered = ^$res
    (
+      columns = if($querySet->size() == 1, | $res.columns, | $res.columns->removeDuplicatesBy(x | $x->match([a:Alias[1]|$a.name, a:Any[1]|generateGuid()]))),
       leftSideOfFilter = if($querySet->at(0).leftSideOfFilter->isEmpty(),|[],|$querySet->at(0).leftSideOfFilter->toOne()->findOneNode($querySet->at(0).data->toOne(), $res.data->toOne())),
       savedFilteringOperation = $res.savedFilteringOperation->removeDuplicatesBy(f|$f.second->buildUniqueName(true, $extensions))
                                                             ->map(p| let originalQuery = $querySet->filter(q|!$q.data->isEmpty() && $q.data->toOne()->getAllNodes()->contains($p.first));
